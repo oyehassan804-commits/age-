@@ -1,0 +1,321 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculate Your Age</title> 
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ------------------------------------- */
+        /* --- CSS STYLING (Final Mobile Fix) --- */
+        /* ------------------------------------- */
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: #333;
+            text-align: center;
+            
+            /* === FIX: Prevents horizontal scrolling/shaking on mobile === */
+            overflow-x: hidden; 
+            /* ========================================================== */
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #3f2b96;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 900;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #3f2b96;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #a8c0ff;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #f5576c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #d8455a;
+        }
+        
+        /* --- Result Area & Card Design --- */
+        .result-box {
+            margin-top: 30px;
+            padding: 0;
+            background-color: transparent;
+            border-radius: 8px;
+            text-align: center;
+            color: #3f2b96;
+        }
+        
+        #exact-age {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #d8455a;
+            font-weight: 700;
+            background: #ffe6e6;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        /* Grid for detailed units */
+        #detailed-age {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .unit-card {
+            background: #e6e6ff;
+            padding: 15px 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        
+        .unit-card:hover {
+             transform: translateY(-2px);
+        }
+
+        .unit-value {
+            font-size: 1.5em;
+            font-weight: 900;
+            color: #3f2b96;
+            margin-bottom: 3px;
+            display: block;
+        }
+
+        .unit-label {
+            font-size: 0.8em;
+            font-weight: 400;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        /* Footer Style */
+        .footer {
+            margin-top: 25px;
+            font-size: 0.9em;
+            color: #3f2b96;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+        
+        #error-message {
+            color: #f5576c;
+            margin-top: 10px;
+            font-size: 0.9em;
+            font-weight: 700;
+        }
+
+        /* --- Mobile Responsiveness (The Card Fix + Margin/Padding Added) --- */
+        @media (max-width: 480px) {
+            .container {
+                width: 85%; 
+                margin: 20px auto; 
+                padding: 15px; 
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            input[type="date"] {
+                padding: 8px; 
+                font-size: 0.9em;
+            }
+            button {
+                padding: 10px; 
+            }
+            
+            /* Card Adjustments for Mobile */
+            #detailed-age {
+                grid-template-columns: repeat(2, 1fr); 
+                gap: 5px; 
+                margin-top: 15px;
+            }
+            .unit-card {
+                padding: 10px 5px; 
+            }
+            .unit-value {
+                font-size: 1.2em; 
+            }
+            .unit-label {
+                font-size: 0.7em; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Calculate Your Age ⏱️</h1> 
+        
+        <div class="input-group">
+            <label for="dob">Enter Your Date of Birth (Past Date Only):</label>
+            <input type="date" id="dob">
+        </div>
+        
+        <button onclick="calculateAge()">Calculate Full Age</button>
+        
+        <div id="error-message"></div>
+        
+        <div class="result-box">
+            <div id="exact-age">Your age will appear here.</div>
+            <div id="detailed-age"></div>
+        </div>
+
+        <div class="footer">
+            Made by Hassan
+        </div>
+
+    </div>
+
+    <script>
+        // -------------------------------------
+        // --- JAVASCRIPT LOGIC ---
+        // -------------------------------------
+        
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayFormatted = `${yyyy}-${mm}-${dd}`;
+
+        document.getElementById('dob').setAttribute('max', todayFormatted);
+
+        // Helper function to create the display cards
+        function createUnitCard(value, label) {
+            return `
+                <div class="unit-card">
+                    <span class="unit-value">${value.toLocaleString()}</span>
+                    <span class="unit-label">${label}</span>
+                </div>
+            `;
+        }
+
+
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            const exactAgeDiv = document.getElementById('exact-age');
+            const detailedAgeDiv = document.getElementById('detailed-age');
+            const errorDiv = document.getElementById('error-message');
+            
+            errorDiv.textContent = '';
+            exactAgeDiv.innerHTML = 'Your age will appear here.';
+            detailedAgeDiv.innerHTML = '';
+
+            if (!dobInput) {
+                errorDiv.textContent = 'Please select your Date of Birth.';
+                return;
+            }
+
+            const birthDate = new Date(dobInput);
+            
+            if (birthDate > today) {
+                errorDiv.textContent = 'Date of Birth cannot be in the future.';
+                return;
+            }
+            
+            // --- 1. Calculate Exact Age (Years, Months, Days) ---
+            
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                const lastDayOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+                days += lastDayOfLastMonth;
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // --- 2. Calculate Total Age in Smaller Units ---
+            
+            // Time difference in milliseconds
+            const totalMs = today.getTime() - birthDate.getTime(); 
+            
+            // Conversion constants
+            const MS_PER_SECOND = 1000;
+            const MS_PER_MINUTE = 60 * MS_PER_SECOND;
+            const MS_PER_HOUR = 60 * MS_PER_MINUTE;
+            const MS_PER_DAY = 24 * MS_PER_HOUR;
+            
+            // Calculate total units based on totalMs
+            const totalDays = Math.floor(totalMs / MS_PER_DAY);
+            const totalHours = Math.floor(totalMs / MS_PER_HOUR);
+            const totalMinutes = Math.floor(totalMs / MS_PER_MINUTE);
+            const totalSeconds = Math.floor(totalMs / MS_PER_SECOND);
+            
+            // Calculate Total Months (Approximate: total years * 12 + extra months)
+            const totalMonthsApprox = (years * 12) + months;
+
+
+            // --- 3. Outputting the Result ---
+            
+            exactAgeDiv.innerHTML = `
+                You are **${years} Years, ${months} Months, and ${days} Days** Old!
+            `;
+            
+            // Create the detailed cards
+            let detailedHtml = 
+                createUnitCard(totalMonthsApprox, 'Total Months (Approx)') +
+                createUnitCard(totalDays, 'Total Days') +
+                createUnitCard(totalHours, 'Total Hours') +
+                createUnitCard(totalMinutes, 'Total Minutes') +
+                createUnitCard(totalSeconds, 'Total Seconds');
+
+            detailedAgeDiv.innerHTML = detailedHtml;
+        }
+
+    </script>
+</body>
+</html>
